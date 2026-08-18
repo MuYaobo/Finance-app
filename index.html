@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>财务管理</title>
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="财务管理">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, "PingFang SC", "Segoe UI", Roboto, system-ui, sans-serif;
+        }
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+            background: #0f172a;
+            color: #eef2f6;
+        }
+        .app-shell {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            height: 100dvh;
+        }
+        header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            padding-top: calc(10px + env(safe-area-inset-top));
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 10;
+            flex-shrink: 0;
+        }
+        header .logo {
+            font-size: 20px;
+        }
+        header .title {
+            font-size: 16px;
+            font-weight: 700;
+            flex: 1;
+        }
+        header .status {
+            font-size: 10px;
+            color: #64748b;
+        }
+        main {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+        main iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #0f172a;
+        }
+        nav {
+            display: flex;
+            gap: 8px;
+            padding: 8px 12px;
+            padding-bottom: calc(8px + env(safe-area-inset-bottom));
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            flex-shrink: 0;
+        }
+        .tab {
+            flex: 1;
+            padding: 12px 0;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.05);
+            color: #94a3b8;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .tab.active {
+            background: rgba(124, 58, 237, 0.25);
+            border-color: rgba(124, 58, 237, 0.5);
+            color: #f1f5f9;
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.2);
+        }
+        .tab:active {
+            transform: scale(0.96);
+        }
+        @media (prefers-color-scheme: light) {
+            html,
+            body {
+                background: #f1f5f9;
+                color: #0f172a;
+            }
+            header {
+                background: rgba(241, 245, 249, 0.92);
+                border-bottom-color: rgba(0, 0, 0, 0.08);
+            }
+            nav {
+                background: rgba(241, 245, 249, 0.95);
+                border-top-color: rgba(0, 0, 0, 0.08);
+            }
+            .tab {
+                background: rgba(0, 0, 0, 0.04);
+                border-color: rgba(0, 0, 0, 0.06);
+                color: #64748b;
+            }
+            .tab.active {
+                background: rgba(124, 58, 237, 0.12);
+                border-color: rgba(124, 58, 237, 0.3);
+                color: #0f172a;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <header>
+            <span class="logo">💰</span>
+            <span class="title">财务管理</span>
+            <span class="status" id="syncStatus">单机版 · 数据保存在本机</span>
+        </header>
+        <main>
+            <iframe id="frame-main" src="主账本-退款配对集成.html" title="主账本"></iframe>
+            <iframe id="frame-savings" src="储蓄卡专区-修复版.html" title="储蓄卡专区" style="display:none;"></iframe>
+        </main>
+        <nav>
+            <button id="tab-main" class="tab active" onclick="switchTab('main')">📒 主账本</button>
+            <button id="tab-savings" class="tab" onclick="switchTab('savings')">💳 储蓄卡</button>
+        </nav>
+    </div>
+
+    <script>
+        // Tab 切换：两个 iframe 预加载，切换显隐（保留各自状态）
+        function switchTab(t) {
+            const f1 = document.getElementById('frame-main');
+            const f2 = document.getElementById('frame-savings');
+            const b1 = document.getElementById('tab-main');
+            const b2 = document.getElementById('tab-savings');
+            if (t === 'main') {
+                f1.style.display = 'block';
+                f2.style.display = 'none';
+                b1.classList.add('active');
+                b2.classList.remove('active');
+            } else {
+                f1.style.display = 'none';
+                f2.style.display = 'block';
+                b2.classList.add('active');
+                b1.classList.remove('active');
+            }
+        }
+
+        // 单机版：数据保存在本机浏览器（localStorage），不依赖服务器
+        // 注册 Service Worker（离线可用 + 可安装）
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js').catch(function() {});
+        }
+    </script>
+</body>
+</html>
